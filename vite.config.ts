@@ -1,18 +1,22 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import { malProfileApiMiddleware } from './vite/mal-profile-api.js'
 
 // https://vite.dev/config/ — pure dark & light theme reload
-export default defineConfig({
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '')
+  const malOptions = { malClientId: env.MAL_CLIENT_ID || undefined }
+
+  return {
   plugins: [
     react(),
     {
       name: 'mal-profile-api',
       configureServer(server) {
-        server.middlewares.use(malProfileApiMiddleware())
+        server.middlewares.use(malProfileApiMiddleware(malOptions))
       },
       configurePreviewServer(server) {
-        server.middlewares.use(malProfileApiMiddleware())
+        server.middlewares.use(malProfileApiMiddleware(malOptions))
       },
     },
   ],
@@ -37,4 +41,5 @@ export default defineConfig({
       },
     },
   },
+  }
 })

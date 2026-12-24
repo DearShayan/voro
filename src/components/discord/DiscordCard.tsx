@@ -18,6 +18,8 @@ import {
 } from '../../lib/lanyard'
 import { cn } from '../../lib/cn'
 
+const CONNECTIONS_PREVIEW = 4
+
 const statusMeta: Record<DiscordStatus, { label: string; className: string }> = {
   online: { label: 'Online', className: 'bg-emerald-500' },
   idle: { label: 'Idle', className: 'bg-amber-400' },
@@ -32,6 +34,7 @@ interface DiscordCardProps {
 }
 
 export function DiscordCard({ profile, presence, dcdnProfile }: DiscordCardProps) {
+  const [showAllConnections, setShowAllConnections] = useState(false)
   const user = presence?.discord_user
   const dcdnUser = dcdnProfile?.user
   const rawStatus = presence?.discord_status ?? profile.status
@@ -58,6 +61,10 @@ export function DiscordCard({ profile, presence, dcdnProfile }: DiscordCardProps
     : null
   const badges = dcdnProfile?.badges ?? dcdnProfile?.bages ?? []
   const connections = dcdnProfile?.connected_accounts ?? []
+  const hiddenConnectionCount = Math.max(0, connections.length - CONNECTIONS_PREVIEW)
+  const visibleConnections = showAllConnections
+    ? connections
+    : connections.slice(0, CONNECTIONS_PREVIEW)
   const rawBio = dcdnUser?.bio || dcdnProfile?.user_profile?.bio || ''
   const cleanBio = rawBio.replace(/https:\/\/haunt\.gg\/shayan/gi, '').trim()
   const bio = cleanBio || profile.bio
@@ -170,7 +177,7 @@ export function DiscordCard({ profile, presence, dcdnProfile }: DiscordCardProps
               Connections
             </p>
             <ul className="grid grid-cols-2 gap-2">
-              {connections.map((connection) => {
+              {visibleConnections.map((connection) => {
                 const href = connectionUrl(connection)
                 const iconUrl = connectionIconUrl(connection.type)
                 const label = `${connectionLabel(connection.type)}: ${connection.name}`
@@ -222,6 +229,18 @@ export function DiscordCard({ profile, presence, dcdnProfile }: DiscordCardProps
                 )
               })}
             </ul>
+            {hiddenConnectionCount > 0 && (
+              <button
+                type="button"
+                className="mt-2 w-full rounded-lg border border-line bg-surface-muted/40 px-3 py-2 text-xs font-medium text-ink-muted transition-colors hover:border-line-strong hover:text-ink dark:border-line-dark dark:bg-surface-dark-muted/40 dark:text-ink-faint dark:hover:border-line-dark-strong dark:hover:text-ink-inverse"
+                onClick={() => setShowAllConnections((open) => !open)}
+                aria-expanded={showAllConnections}
+              >
+                {showAllConnections
+                  ? 'Show less'
+                  : `Show more (${hiddenConnectionCount})`}
+              </button>
+            )}
           </div>
         )}
       </div>

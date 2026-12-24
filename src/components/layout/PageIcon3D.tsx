@@ -15,6 +15,7 @@ interface Palette {
   paper: string
   ink: string
   shade: string
+  spec: string
 }
 
 /** Page-rail icons. Home stays the Voro house; the rest match their page. */
@@ -45,6 +46,7 @@ function IconShell({
     paper: active ? '#c7f5ef' : '#f3f9fa',
     ink: active ? '#0f4a44' : '#1a2a30',
     shade: active ? 'rgba(20,80,90,0.3)' : 'rgba(6,16,21,0.18)',
+    spec: `url(#spec-${uid})`,
   }
 
   return (
@@ -71,6 +73,10 @@ function IconShell({
           <stop offset="0%" stopColor={active ? '#45d4c6' : '#b4c4ca'} />
           <stop offset="100%" stopColor={active ? '#1f9589' : '#556870'} />
         </linearGradient>
+        <radialGradient id={`spec-${uid}`} cx="35%" cy="28%" r="55%">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity={active ? 0.55 : 0.35} />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity={0} />
+        </radialGradient>
       </defs>
       <ellipse cx="16" cy="28.2" rx="9" ry="1.7" fill={palette.shade} />
       {children(palette)}
@@ -83,49 +89,52 @@ function HomeIcon(props: IconProps) {
     <IconShell {...props}>
       {(p) => (
         <>
-          <path d="M6.2 14.2 L16 19 L16 26.2 L6.2 21.4 Z" fill={p.left} />
-          <path d="M16 19 L25.8 14.2 L25.8 21.4 L16 26.2 Z" fill={p.right} />
-          <path d="M16 5.4 L4.6 12.6 L16 18.2 Z" fill={p.left} />
-          <path d="M16 5.4 L27.4 12.6 L16 18.2 Z" fill={p.top} />
-          <path d="M16 5.4 L16 7.6" stroke={p.paper} strokeWidth="0.7" opacity="0.7" />
-          <path d="M20.4 8.2 L22.5 9.3 L22.5 12.2 L20.4 11.1 Z" fill={p.left} />
-          <path d="M22.5 9.3 L24.4 8.3 L24.4 11.2 L22.5 12.2 Z" fill={p.right} />
-          <path d="M20.4 8.2 L22.5 9.3 L24.4 8.3 L22.3 7.2 Z" fill={p.paper} />
-          <path d="M9 18.4 L12.8 20.3 L12.8 24.4 L9 22.5 Z" fill={p.mark} />
-          <path d="M18.4 16.6 L22.6 14.5 L22.6 17.3 L18.4 19.4 Z" fill={p.paper} />
-          <path d="M20.5 15.6 L20.5 18.3" stroke={p.ink} strokeWidth="0.45" opacity="0.45" />
+          <path d="M5 21.2 L16 26.6 L27 21.2 L16 15.8 Z" fill={p.left} opacity="0.95" />
+          <path d="M8.2 16.8 L8.2 23.6 L16 27.4 L16 19.8 Z" fill={p.left} />
+          <path d="M16 19.8 L16 27.4 L23.8 23.6 L23.8 16.8 Z" fill={p.right} />
+          <path d="M16 6.4 L6.8 13.2 L16 18.2 L25.2 13.2 Z" fill={p.top} />
+          <path d="M16 6.4 L11.8 9 L16 11.2 L20.2 9 Z" fill={p.paper} opacity="0.85" />
+          <path d="M13.2 9.2 L13.2 14.4 L16 16 L18.8 14.4 L18.8 9.2 L16 7.6 Z" fill={p.top} />
+          <path d="M13.2 11 L16 12.4 L18.8 11 L16 9.6 Z" fill={p.paper} opacity="0.9" />
+          <path d="M14.2 12.2 L14.2 15.4 L16 16.4 L17.8 15.4 L17.8 12.2 Z" fill={p.mark} opacity="0.92" />
+          <path d="M19.4 8.4 L21.2 9.4 L21.2 12.2 L19.4 11.2 Z" fill={p.left} />
+          <path d="M21.2 9.4 L22.8 8.5 L22.8 11.3 L21.2 12.2 Z" fill={p.right} />
+          <path d="M19.4 8.4 L21.2 9.4 L22.8 8.5 L21 7.5 Z" fill={p.paper} />
+          <path
+            d="M20.2 9.6 L20.2 11.4"
+            stroke={p.ink}
+            strokeWidth="0.35"
+            strokeLinecap="round"
+            opacity="0.35"
+          />
+          <circle cx="21.8" cy="6.8" r="0.55" fill={p.mark} />
+          <path
+            d="M21.8 5.8 L21.8 6.2 M21.4 6.8 L22.2 6.8"
+            stroke={p.mark}
+            strokeWidth="0.45"
+            strokeLinecap="round"
+          />
+          <ellipse cx="16" cy="12.8" rx="5.2" ry="3.2" fill={p.spec} />
         </>
       )}
     </IconShell>
   )
 }
 
-function AnimeIcon(props: IconProps) {
+function AnimeIcon({ className, active }: IconProps) {
   return (
-    <IconShell {...props}>
-      {(p) => (
-        <>
-          <circle cx="17.2" cy="16.4" r="8" fill={p.left} />
-          <circle cx="15.8" cy="15" r="8" fill={p.paper} />
-          <path
-            d="M8.4 14.2 C8.2 8.4 11.2 5.2 15.8 5 C20.6 4.8 23.6 8.2 23.4 13.6 C22.2 10.6 19.4 8.8 15.8 8.8 C12.2 8.8 9.6 10.8 8.4 14.2 Z"
-            fill={p.ink}
-          />
-          <path d="M15.2 5.1 C15.8 2.2 18.6 2.6 17.6 5.4 C16.6 4.2 15.6 4.4 15.2 5.1 Z" fill={p.ink} />
-          <ellipse cx="12.7" cy="15.6" rx="2.15" ry="2.6" fill={p.ink} />
-          <ellipse cx="18.9" cy="15.6" rx="2.15" ry="2.6" fill={p.ink} />
-          <circle cx="13.4" cy="14.7" r="0.75" fill="#fff" />
-          <circle cx="19.6" cy="14.7" r="0.75" fill="#fff" />
-          <path
-            d="M14.3 19.3 Q15.8 20.4 17.4 19.3"
-            fill="none"
-            stroke={p.mark}
-            strokeWidth="0.8"
-            strokeLinecap="round"
-          />
-        </>
+    <img
+      src="/icons/anime-sakura.png"
+      alt=""
+      aria-hidden="true"
+      className={cn(
+        'h-8 w-8 shrink-0 object-contain transition-transform duration-300',
+        'drop-shadow-[0_2px_6px_rgba(236,72,153,0.35)]',
+        'group-hover:-translate-y-0.5 group-hover:scale-110',
+        active && 'scale-110',
+        className,
       )}
-    </IconShell>
+    />
   )
 }
 

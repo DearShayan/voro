@@ -11,6 +11,16 @@ npm install
 npm run dev
 ```
 
+### MyAnimeList live sync (`/anime`)
+
+The dev server exposes `GET /api/mal/sync/{username}` using [MAL API v2](https://myanimelist.net/apiconfig/references/api/v2) when configured:
+
+1. Create a client at [myanimelist.net/apiconfig](https://myanimelist.net/apiconfig)
+2. Copy `.env.example` → `.env` and set `MAL_CLIENT_ID` ( [`client_auth`](https://myanimelist.net/apiconfig/references/api/v2#section/Authentication/client_auth) — `X-MAL-CLIENT-ID` )
+3. Restart `npm run dev` and open `/anime`
+
+Without a client ID, the site falls back to reading your public list HTML (Windows dev only).
+
 Other scripts:
 
 - `npm run build` — typecheck + production build

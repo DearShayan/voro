@@ -54,10 +54,7 @@ export function GitHubIcon({ className }: { className?: string }) {
 
 export function AnimeIcon({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <rect x="3" y="5" width="18" height="14" rx="2" stroke="#3b82f6" strokeWidth="1.5" />
-      <path d="M10 9.5v5l4.5-2.5L10 9.5Z" fill="#3b82f6" />
-    </svg>
+    <img src="/icons/anime-sakura.png" alt="" className={className} aria-hidden="true" />
   )
 }
 
