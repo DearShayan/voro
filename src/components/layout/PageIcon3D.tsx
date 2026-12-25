@@ -174,6 +174,35 @@ function ProjectsIcon(props: IconProps) {
   )
 }
 
+function MusicIcon({ className, active }: IconProps) {
+  const shineId = `musicShine-${useId().replace(/:/g, '')}`
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      className={cn(
+        'h-8 w-8 shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-110',
+        'drop-shadow-[0_3px_6px_rgba(29,185,84,0.35)]',
+        active && 'scale-110',
+        className,
+      )}
+      aria-hidden="true"
+    >
+      <circle cx="16" cy="16" r="15" fill={active ? '#1ed760' : '#1DB954'} />
+      <circle cx="16" cy="16" r="15" fill={`url(#${shineId})`} opacity="0.35" />
+      <path
+        fill="#0d2818"
+        d="M21.2 10.2v9.3c0 1.45-1.25 2.65-2.78 2.65-1.53 0-2.42-1.2-2.42-2.65s.89-2.62 2.42-2.62c.52 0 1 .15 1.38.4v-5.6l-6.6 2v7.4c0 1.45-1.25 2.65-2.78 2.65-1.53 0-2.78-1.2-2.78-2.65s1.25-2.65 2.78-2.65c.52 0 1 .12 1.45.35v-9.1l7.33-2.38z"
+      />
+      <defs>
+        <radialGradient id={shineId} cx="30%" cy="25%" r="65%">
+          <stop offset="0%" stopColor="#fff" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#fff" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+    </svg>
+  )
+}
+
 function DiscordIcon(props: IconProps) {
   return (
     <IconShell {...props}>
@@ -187,6 +216,7 @@ function DiscordIcon(props: IconProps) {
 const icons: Record<PageIcon, (props: IconProps) => ReactElement> = {
   anime: AnimeIcon,
   projects: ProjectsIcon,
+  music: MusicIcon,
   discord: DiscordIcon,
   home: HomeIcon,
 }

@@ -10,6 +10,9 @@ const AnimePage = lazy(() =>
 const ProjectsPage = lazy(() =>
   import('./pages/ProjectsPage').then((m) => ({ default: m.ProjectsPage })),
 )
+const MusicPage = lazy(() =>
+  import('./pages/MusicPage').then((m) => ({ default: m.MusicPage })),
+)
 const DiscordPage = lazy(() =>
   import('./pages/DiscordPage').then((m) => ({ default: m.DiscordPage })),
 )
@@ -35,6 +38,7 @@ export default function App() {
               <Route index element={<HomePage />} />
               <Route path="anime" element={<AnimePage />} />
               <Route path="projects" element={<ProjectsPage />} />
+              <Route path="music" element={<MusicPage />} />
               <Route path="discord" element={<DiscordPage />} />
               <Route path="404" element={<NotFoundPage />} />
               <Route path="*" element={<Navigate to="/404" replace />} />

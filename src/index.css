@@ -79,3 +79,15 @@
     transform: rotate(360deg);
   }
 }
+
+.music-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.music-scrollbar::-webkit-scrollbar-thumb {
+  @apply rounded-full bg-white/20;
+}
+
+.music-scrollbar::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}

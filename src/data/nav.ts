@@ -7,11 +7,12 @@ export const sectionLinks = [
   { id: 'contact', label: 'Contact' },
 ] as const
 
-export type PageIcon = 'anime' | 'projects' | 'discord' | 'home'
+export type PageIcon = 'anime' | 'projects' | 'music' | 'discord' | 'home'
 
 /** App pages — shown in the corner sidebar */
 export const pageLinks = [
   { to: '/anime', label: 'Anime', icon: 'anime' as const },
   { to: '/projects', label: 'Projects', icon: 'projects' as const },
+  { to: '/music', label: 'Music', icon: 'music' as const },
   { to: '/discord', label: 'Discord', icon: 'discord' as const },
 ]
