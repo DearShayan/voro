@@ -21,6 +21,8 @@ The dev server exposes `GET /api/mal/sync/{username}` using [MAL API v2](https:/
 
 Without a client ID, the site falls back to reading your public list HTML (Windows dev only).
 
+The anime page keeps the last successful sync in the browser and displays it immediately on later visits while refreshing it in the background.
+
 Other scripts:
 
 - `npm run build` — typecheck + production build

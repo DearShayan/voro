@@ -56,7 +56,7 @@ interface MalApiOptions {
   malClientId?: string
 }
 
-const CACHE_SECONDS = 120
+const CACHE_SECONDS = 20
 
 /** @see https://myanimelist.net/apiconfig/references/api/v2#operation/users_user_id_animelist_get */
 const ANIMELIST_FIELDS =

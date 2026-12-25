@@ -5,9 +5,51 @@ import type { MalProfileData } from '../types/malProfile'
 export type { MalProfileData }
 
 const REQUEST_TIMEOUT_MS = 45_000
-const REFRESH_MS = 3 * 60_000
+const REFRESH_MS = 30_000
+const MAL_SYNC_CACHE_KEY = `voro-mal-sync:${malProfile.username}`
 
 export const malRefreshIntervalMs = REFRESH_MS
+
+export function readMalSyncCache(): MalSyncPayload | null {
+  try {
+    const stored = window.localStorage.getItem(MAL_SYNC_CACHE_KEY)
+    if (!stored) return null
+
+    const data: unknown = JSON.parse(stored)
+    if (
+      typeof data !== 'object' ||
+      data === null ||
+      !('profile' in data) ||
+      typeof data.profile !== 'object' ||
+      data.profile === null ||
+      !('username' in data.profile) ||
+      data.profile.username !== malProfile.username ||
+      !('anime' in data.profile) ||
+      typeof data.profile.anime !== 'object' ||
+      data.profile.anime === null ||
+      !('animelist' in data) ||
+      !Array.isArray(data.animelist) ||
+      !('syncedAt' in data) ||
+      typeof data.syncedAt !== 'string' ||
+      !('source' in data) ||
+      (data.source !== 'mal-api' && data.source !== 'mal-scrape')
+    ) {
+      return null
+    }
+
+    return data as MalSyncPayload
+  } catch {
+    return null
+  }
+}
+
+export function writeMalSyncCache(data: MalSyncPayload): void {
+  try {
+    window.localStorage.setItem(MAL_SYNC_CACHE_KEY, JSON.stringify(data))
+  } catch {
+    // The live sync remains usable when browser storage is unavailable or full.
+  }
+}
 
 export async function loadMalSync(): Promise<{
   data: MalSyncPayload

@@ -14,15 +14,15 @@ const socialIcons: Record<SocialIcon, ReactNode> = {
   linkedin: <LinkedInIcon />,
 }
 
-const weeklyHours = [
-  { day: 'Monday', hours: '12:00 PM - 6:00 AM' },
-  { day: 'Tuesday', hours: '12:00 PM - 6:00 AM' },
-  { day: 'Wednesday', hours: '12:00 PM - 6:00 AM' },
-  { day: 'Thursday', hours: '12:00 PM - 6:00 AM' },
-  { day: 'Friday', hours: '12:00 PM - 8:00 PM', highlighted: true },
-  { day: 'Saturday', hours: '12:00 PM - 6:00 AM' },
-  { day: 'Sunday', hours: '12:00 PM - 6:00 AM' },
-]
+const weekDays = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+] as const
 
 export function Footer() {
   const year = new Date().getFullYear()
@@ -87,7 +87,7 @@ export function Footer() {
 
           <div className="lg:col-span-2">
             <p className="mb-5 text-xs font-semibold uppercase tracking-wide text-accent">
-              // Navigate
+              # Navigate
             </p>
             <ul className="space-y-2.5">
               {sectionLinks.map((link) => (
@@ -105,7 +105,7 @@ export function Footer() {
 
           <div className="lg:col-span-2">
             <p className="mb-5 text-xs font-semibold uppercase tracking-wide text-accent">
-              // Pages
+              # Pages
             </p>
             <ul className="space-y-2.5">
               {pageLinks.map((link) => (
@@ -123,7 +123,7 @@ export function Footer() {
 
           <div className="lg:col-span-2">
             <p className="mb-5 text-xs font-semibold uppercase tracking-wide text-accent">
-              // Contact
+              # Contact
             </p>
             <ul className="space-y-3">
               {socialLinks
@@ -152,27 +152,23 @@ export function Footer() {
 
           <div className="lg:col-span-3">
             <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-accent">
-              // Hours
+              # Hours
             </p>
             <ul>
-              {weeklyHours.map(({ day, hours, highlighted }) => (
+              {weekDays.map((day) => (
                 <li
                   key={day}
-                  className={cn(
-                    'flex items-center justify-between gap-2 border-b border-dotted border-line py-2 last:border-0 dark:border-line-dark',
-                    highlighted && 'text-red-500',
-                  )}
+                  className="border-b border-dotted border-line py-2 last:border-0 dark:border-line-dark"
                 >
-                  <span className="text-xs font-medium text-ink dark:text-ink-inverse">
-                    {day}
-                  </span>
                   <span
                     className={cn(
-                      'whitespace-nowrap text-xs text-ink-faint',
-                      highlighted && 'text-red-500',
+                      'text-xs font-medium',
+                      day === 'Friday'
+                        ? 'text-red-500'
+                        : 'text-ink dark:text-ink-inverse',
                     )}
                   >
-                    {hours}
+                    {day}
                   </span>
                 </li>
               ))}
@@ -180,9 +176,8 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t border-line pt-6 dark:border-line-dark sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 border-t border-line pt-6 dark:border-line-dark">
           <p className="text-xs text-ink-faint">© {year} {site.name}. All rights reserved.</p>
-          <p className="text-xs text-accent">Crafted with code.</p>
         </div>
       </div>
     </footer>

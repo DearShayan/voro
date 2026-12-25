@@ -1,7 +1,12 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { malProfile, malProfileFallback } from '../../data/mal'
-import { loadMalSync, malRefreshIntervalMs } from '../../lib/malProfile'
+import {
+  loadMalSync,
+  malRefreshIntervalMs,
+  readMalSyncCache,
+  writeMalSyncCache,
+} from '../../lib/malProfile'
 import type { MalAnimelistItem, MalListStatus, MalSyncPayload } from '../../types/malAnimelist'
 import type { MalProfileData } from '../../types/malProfile'
 import { buttonClasses } from '../ui/Button'
@@ -22,13 +27,24 @@ const initialSync: MalSyncPayload = {
 }
 
 export function MalProfile() {
-  const [sync, setSync] = useState<MalSyncPayload>(initialSync)
-  const [usedFallback, setUsedFallback] = useState(true)
+  const [cachedSync] = useState(readMalSyncCache)
+  const [sync, setSync] = useState<MalSyncPayload>(cachedSync ?? initialSync)
+  const [usedFallback, setUsedFallback] = useState(cachedSync === null)
+  const syncInProgress = useRef(false)
 
   const pull = useCallback(async () => {
-    const { data, source } = await loadMalSync()
-    setSync(data)
-    setUsedFallback(source === 'fallback')
+    if (syncInProgress.current) return
+    syncInProgress.current = true
+    try {
+      const { data, source } = await loadMalSync()
+      if (source === 'live') {
+        writeMalSyncCache(data)
+        setSync(data)
+        setUsedFallback(false)
+      }
+    } finally {
+      syncInProgress.current = false
+    }
   }, [])
 
   useEffect(() => {
