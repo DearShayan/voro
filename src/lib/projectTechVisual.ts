@@ -18,6 +18,10 @@ const TECH_META: Record<string, { icon?: string; gradient: string }> = {
   Java: { icon: 'openjdk', gradient: 'from-orange-500 to-red-600' },
   PHP: { icon: 'php', gradient: 'from-indigo-600 to-violet-700' },
   Flutter: { icon: 'flutter', gradient: 'from-sky-400 to-blue-600' },
+  '.NET MVC': { icon: 'dotnet', gradient: 'from-violet-600 via-purple-700 to-indigo-800' },
+  'C#': { icon: 'csharp', gradient: 'from-violet-600 to-purple-800' },
+  'SQL Server': { icon: 'microsoftsqlserver', gradient: 'from-slate-600 to-red-800' },
+  Bootstrap: { icon: 'bootstrap', gradient: 'from-indigo-600 to-purple-700' },
 }
 
 const DEFAULT = { gradient: 'from-accent/90 to-teal-700' }

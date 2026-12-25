@@ -19,8 +19,8 @@ export const projects: Project[] = [
     id: '2',
     title: 'E-Commerce Site',
     description:
-      'A storefront with product catalog, cart, and checkout flow built as a responsive web app.',
-    tech: ['React', 'TypeScript', 'Tailwind'],
+      'A storefront with product catalog, cart, and checkout flow built with ASP.NET MVC.',
+    tech: ['.NET MVC', 'C#', 'SQL Server', 'Bootstrap'],
     year: 2024,
     githubUrl: 'https://github.com',
     featured: true,
@@ -32,7 +32,7 @@ export const projects: Project[] = [
     title: 'Clearcast',
     description:
       'A clean weather dashboard with live forecasts, hourly trends, and location search.',
-    tech: ['React', 'TypeScript', 'REST API'],
+    tech: ['.NET MVC', 'C#', 'REST API', 'Bootstrap'],
     year: 2024,
     githubUrl: 'https://github.com',
     liveUrl: 'https://example.com',
