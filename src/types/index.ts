@@ -19,6 +19,7 @@ export interface Project {
   title: string
   description: string
   tech: string[]
+  year?: number
   githubUrl?: string
   liveUrl?: string
   coverImage?: string

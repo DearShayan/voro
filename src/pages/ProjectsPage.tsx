@@ -1,7 +1,9 @@
-import { PageMeta } from '../components/seo/PageMeta'
+import { motion } from 'framer-motion'
 import { ProjectCard } from '../components/projects/ProjectCard'
+import { PageMeta } from '../components/seo/PageMeta'
 import { ProjectCardSkeleton } from '../components/ui/Skeleton'
 import { projects } from '../data/projects'
+import { site } from '../data/site'
 import { useDeferredData } from '../hooks/useDeferredData'
 
 export function ProjectsPage() {
@@ -11,33 +13,43 @@ export function ProjectsPage() {
     <>
       <PageMeta
         title="Projects"
-        description="Personal projects — tools, experiments, and things in progress."
+        description={`${site.fullName} — tools, experiments, and shipped work.`}
         path="/projects"
       />
 
-      <header className="mb-10">
-        <h1 className="mb-2 font-display text-2xl font-bold tracking-tight text-ink dark:text-ink-inverse sm:text-3xl">
+      <div className="mx-auto w-full max-w-4xl">
+      <motion.header
+        className="mb-7 text-center sm:mb-8"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+      >
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-ink dark:text-ink-inverse sm:text-3xl">
           Projects
         </h1>
-        <p className="max-w-xl text-ink-muted dark:text-ink-faint">
-          Selected work and experiments. Add new entries in{' '}
-          <code className="text-sm text-accent">src/data/projects.ts</code>.
+        <p className="mx-auto mt-2 max-w-md text-sm text-ink-muted dark:text-ink-faint">
+          Selected builds and experiments from my shelf.
         </p>
-      </header>
+      </motion.header>
 
       {loading ? (
-        <div className="grid gap-5 sm:grid-cols-2">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <ProjectCardSkeleton key={i} />
+        <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <li key={i}>
+              <ProjectCardSkeleton />
+            </li>
           ))}
-        </div>
+        </ul>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2">
-          {data?.map((project) => (
-            <ProjectCard key={project.id} project={project} />
+        <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+          {(data ?? []).map((project, i) => (
+            <li key={project.id}>
+              <ProjectCard project={project} index={i} />
+            </li>
           ))}
-        </div>
+        </ul>
       )}
+      </div>
     </>
   )
 }

@@ -4,11 +4,12 @@ import type { Project } from '../types'
 export const projects: Project[] = [
   {
     id: '1',
-    title: 'Voro',
+    title: 'Portfolio',
     description:
-      'This site — a minimal personal hub for projects, anime tracking, notes, and Discord.',
+      'This site — a minimal personal hub for projects, anime, games, and Discord.',
     tech: ['React', 'TypeScript', 'Vite', 'Tailwind'],
-    githubUrl: 'https://github.com',
+    year: 2025,
+    githubUrl: 'https://github.com/DearShayan/voro',
     liveUrl: '/',
     featured: true,
     coverImage:
@@ -16,10 +17,11 @@ export const projects: Project[] = [
   },
   {
     id: '2',
-    title: 'Pixel Atlas',
+    title: 'E-Commerce Site',
     description:
-      'A lightweight map editor for 2D tile-based games with undo history and JSON export.',
-    tech: ['TypeScript', 'Canvas', 'Vite'],
+      'A storefront with product catalog, cart, and checkout flow built as a responsive web app.',
+    tech: ['React', 'TypeScript', 'Tailwind'],
+    year: 2024,
     githubUrl: 'https://github.com',
     featured: true,
     coverImage:
@@ -27,41 +29,15 @@ export const projects: Project[] = [
   },
   {
     id: '3',
-    title: 'Lumen Notes',
+    title: 'Clearcast',
     description:
-      'Offline-first markdown notebook with local encryption and keyboard-first navigation.',
-    tech: ['React', 'IndexedDB', 'WebCrypto'],
+      'A clean weather dashboard with live forecasts, hourly trends, and location search.',
+    tech: ['React', 'TypeScript', 'REST API'],
+    year: 2024,
     githubUrl: 'https://github.com',
     liveUrl: 'https://example.com',
     featured: true,
     coverImage:
       'https://images.unsplash.com/photo-1455390582262-044cdead277a?w=800&q=80',
-  },
-  {
-    id: '4',
-    title: 'Waveform Kit',
-    description:
-      'CLI + library for generating waveform previews from audio files.',
-    tech: ['Node.js', 'FFmpeg', 'Rust'],
-    githubUrl: 'https://github.com',
-  },
-  {
-    id: '5',
-    title: 'Quiet Board',
-    description:
-      'A distraction-free kanban for solo projects — no accounts, data stays in the browser.',
-    tech: ['Svelte', 'Tailwind'],
-    githubUrl: 'https://github.com',
-    liveUrl: 'https://example.com',
-    coverImage:
-      'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&q=80',
-  },
-  {
-    id: '6',
-    title: 'Harbor API',
-    description:
-      'Small typed REST starter with auth, rate limits, and OpenAPI docs out of the box.',
-    tech: ['Go', 'PostgreSQL', 'Docker'],
-    githubUrl: 'https://github.com',
   },
 ]

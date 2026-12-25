@@ -30,14 +30,20 @@ export function AnimeCardSkeleton() {
 
 export function ProjectCardSkeleton() {
   return (
-    <div className="rounded-lg border border-line p-5 dark:border-line-dark">
-      <Skeleton className="mb-4 h-36 w-full" />
-      <Skeleton className="mb-2 h-5 w-2/3" />
-      <Skeleton className="mb-4 h-4 w-full" />
-      <div className="flex gap-2">
-        <Skeleton className="h-5 w-14" />
-        <Skeleton className="h-5 w-14" />
-        <Skeleton className="h-5 w-14" />
+    <div className="overflow-hidden rounded-lg border border-line dark:border-line-dark">
+      <Skeleton className="h-[4.75rem] w-full rounded-none" />
+      <div className="space-y-2 p-3">
+        <div className="flex justify-between gap-2">
+          <Skeleton className="h-4 w-2/3" />
+          <Skeleton className="h-5 w-10 shrink-0" />
+        </div>
+        <Skeleton className="h-3 w-full" />
+        <Skeleton className="h-3 w-5/6" />
+        <div className="flex gap-1.5 pt-1">
+          <Skeleton className="h-5 w-14" />
+          <Skeleton className="h-5 w-12" />
+          <Skeleton className="h-5 w-16" />
+        </div>
       </div>
     </div>
   )
