@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { malProfile, malProfileFallback } from '../../data/mal'
 import {
@@ -10,6 +10,9 @@ import {
 import type { MalAnimelistItem, MalListStatus, MalSyncPayload } from '../../types/malAnimelist'
 import type { MalProfileData } from '../../types/malProfile'
 import { buttonClasses } from '../ui/Button'
+import { cn } from '../../lib/cn'
+
+const PAGE_SIZE = 15
 
 const STATUS_LABEL: Record<MalListStatus, string> = {
   watching: 'Watching',
@@ -31,6 +34,7 @@ export function MalProfile() {
   const [sync, setSync] = useState<MalSyncPayload>(cachedSync ?? initialSync)
   const [usedFallback, setUsedFallback] = useState(cachedSync === null)
   const syncInProgress = useRef(false)
+  const mismatchRetries = useRef(0)
 
   const pull = useCallback(async () => {
     if (syncInProgress.current) return
@@ -41,6 +45,17 @@ export function MalProfile() {
         writeMalSyncCache(data)
         setSync(data)
         setUsedFallback(false)
+
+        const total = data.profile.anime.totalEntries
+        const listed = data.animelist.length
+        if (total > listed && mismatchRetries.current < 4) {
+          mismatchRetries.current += 1
+          window.setTimeout(() => {
+            void pull()
+          }, 2_500)
+        } else if (listed >= total) {
+          mismatchRetries.current = 0
+        }
       }
     } finally {
       syncInProgress.current = false
@@ -48,6 +63,7 @@ export function MalProfile() {
   }, [])
 
   useEffect(() => {
+    mismatchRetries.current = 0
     void pull()
 
     const interval = window.setInterval(() => {
@@ -55,18 +71,52 @@ export function MalProfile() {
     }, malRefreshIntervalMs)
 
     const onVisible = () => {
-      if (document.visibilityState === 'visible') void pull()
+      if (document.visibilityState === 'visible') {
+        mismatchRetries.current = 0
+        void pull()
+      }
+    }
+    const onFocus = () => {
+      mismatchRetries.current = 0
+      void pull()
     }
     document.addEventListener('visibilitychange', onVisible)
+    window.addEventListener('focus', onFocus)
 
     return () => {
       window.clearInterval(interval)
       document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('focus', onFocus)
     }
   }, [pull])
 
   const { profile, animelist } = sync
   const { anime } = profile
+  const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1)
+
+  const filteredList = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    if (!q) return animelist
+    return animelist.filter((entry) => {
+      const en = entry.titleEnglish?.toLowerCase() ?? ''
+      return entry.title.toLowerCase().includes(q) || en.includes(q)
+    })
+  }, [animelist, search])
+
+  const totalPages = Math.max(1, Math.ceil(filteredList.length / PAGE_SIZE))
+
+  useEffect(() => {
+    setPage(1)
+  }, [search])
+
+  useEffect(() => {
+    setPage((current) => Math.min(Math.max(1, current), totalPages))
+  }, [totalPages])
+
+  const currentPage = Math.min(page, totalPages)
+  const pageStart = (currentPage - 1) * PAGE_SIZE
+  const visibleList = filteredList.slice(pageStart, pageStart + PAGE_SIZE)
 
   return (
     <div className="mx-auto max-w-4xl space-y-10">
@@ -127,24 +177,92 @@ export function MalProfile() {
 
       {animelist.length > 0 && (
         <section>
-          <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-xs font-medium uppercase tracking-[0.2em] text-accent">Live list</p>
               <h2 className="font-display text-2xl font-medium tracking-tight text-ink dark:text-ink-inverse">
                 Your anime list
               </h2>
               <p className="mt-1 text-sm text-ink-muted dark:text-ink-faint">
-                Syncs automatically from MyAnimeList every few minutes.
+                Syncs automatically from MyAnimeList every ~20 seconds while this tab is open.
               </p>
             </div>
+            <label className="w-full sm:max-w-xs">
+              <span className="sr-only">Search anime</span>
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search titles…"
+                className={cn(
+                  'w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink',
+                  'placeholder:text-ink-faint focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent/40',
+                  'dark:border-line-dark dark:bg-surface-dark dark:text-ink-inverse',
+                )}
+              />
+            </label>
           </div>
-          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:gap-5">
-            {animelist.map((entry, index) => (
-              <li key={entry.malId}>
-                <AnimeListCard entry={entry} index={index} />
-              </li>
-            ))}
-          </ul>
+
+          <p className="mb-4 text-xs text-ink-faint">
+            {search.trim() ? (
+              <>
+                {filteredList.length} match{filteredList.length === 1 ? '' : 'es'}
+                {filteredList.length > 0 && (
+                  <>
+                    {' '}
+                    · page {currentPage} of {totalPages}
+                  </>
+                )}
+              </>
+            ) : (
+              <>
+                {animelist.length} titles · page {currentPage} of {totalPages}
+              </>
+            )}
+          </p>
+
+          {filteredList.length === 0 ? (
+            <p className="rounded-lg border border-line bg-surface-muted/50 px-4 py-8 text-center text-sm text-ink-muted dark:border-line-dark dark:bg-surface-dark-muted/40 dark:text-ink-faint">
+              No anime match &ldquo;{search.trim()}&rdquo;.
+            </p>
+          ) : (
+            <>
+              <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:gap-5">
+                {visibleList.map((entry, index) => (
+                  <li key={entry.malId}>
+                    <AnimeListCard entry={entry} index={index} />
+                  </li>
+                ))}
+              </ul>
+
+              {totalPages > 1 && (
+                <nav
+                  className="mt-8 flex flex-wrap items-center justify-center gap-3"
+                  aria-label="Anime list pagination"
+                >
+                  <button
+                    type="button"
+                    disabled={currentPage <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    className={buttonClasses('secondary', 'sm')}
+                  >
+                    Previous
+                  </button>
+                  <span className="text-sm tabular-nums text-ink-muted dark:text-ink-faint">
+                    Page {currentPage} of {totalPages}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={currentPage >= totalPages}
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    className={buttonClasses('secondary', 'sm')}
+                  >
+                    Next
+                  </button>
+                </nav>
+              )}
+            </>
+          )}
         </section>
       )}
     </div>

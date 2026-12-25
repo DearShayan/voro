@@ -5,7 +5,7 @@ import type { MalProfileData } from '../types/malProfile'
 export type { MalProfileData }
 
 const REQUEST_TIMEOUT_MS = 45_000
-const REFRESH_MS = 30_000
+const REFRESH_MS = 20_000
 const MAL_SYNC_CACHE_KEY = `voro-mal-sync:${malProfile.username}`
 
 export const malRefreshIntervalMs = REFRESH_MS
@@ -60,8 +60,12 @@ export async function loadMalSync(): Promise<{
 
   try {
     const res = await fetch(
-      `/api/mal/sync/${encodeURIComponent(malProfile.username)}`,
-      { signal: controller.signal },
+      `/api/mal/sync/${encodeURIComponent(malProfile.username)}?t=${Date.now()}`,
+      {
+        signal: controller.signal,
+        cache: 'no-store',
+        headers: { Accept: 'application/json', Pragma: 'no-cache' },
+      },
     )
     if (!res.ok) throw new Error('MAL sync request failed')
     const data = (await res.json()) as MalSyncPayload

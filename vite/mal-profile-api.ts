@@ -56,7 +56,7 @@ interface MalApiOptions {
   malClientId?: string
 }
 
-const CACHE_SECONDS = 20
+const CACHE_SECONDS_LIST = 20
 
 /** @see https://myanimelist.net/apiconfig/references/api/v2#operation/users_user_id_animelist_get */
 const ANIMELIST_FIELDS =
@@ -387,10 +387,22 @@ export async function fetchMalSync(
 }> {
   if (options.malClientId) {
     try {
-      const [profile, animelist] = await Promise.all([
-        fetchMalProfileApi(username, options.malClientId),
-        fetchMalAnimelistApi(username, options.malClientId),
-      ])
+      const profile = await fetchMalProfileApi(username, options.malClientId)
+      let animelist = await fetchMalAnimelistApi(username, options.malClientId)
+      const expected = profile.anime.totalEntries
+
+      if (expected > 0 && animelist.length < expected) {
+        try {
+          const scraped = await fetchMalAnimelistScrape(username)
+          if (scraped.length > animelist.length) {
+            animelist = scraped
+            return { profile, animelist, source: 'mal-scrape' }
+          }
+        } catch {
+          // keep API list
+        }
+      }
+
       return { profile, animelist, source: 'mal-api' }
     } catch {
       // fallback below
@@ -412,11 +424,15 @@ function sendJson(
   res: { statusCode: number; setHeader: (k: string, v: string) => void; end: (b: string) => void },
   status: number,
   body: unknown,
-  cache = true,
+  cache: 'sync' | 'short' | false = 'short',
 ) {
   res.statusCode = status
   res.setHeader('Content-Type', 'application/json; charset=utf-8')
-  if (cache) res.setHeader('Cache-Control', `public, max-age=${CACHE_SECONDS}`)
+  if (cache === 'sync') {
+    res.setHeader('Cache-Control', 'no-store, max-age=0')
+  } else if (cache === 'short') {
+    res.setHeader('Cache-Control', `public, max-age=${CACHE_SECONDS_LIST}`)
+  }
   res.end(JSON.stringify(body))
 }
 
@@ -435,10 +451,15 @@ export function malProfileApiMiddleware(options: MalApiOptions = {}): Connect.Ne
       const username = decodeURIComponent(syncMatch[1])
       void fetchMalSync(username, options)
         .then((data) =>
-          sendJson(res, 200, {
-            ...data,
-            syncedAt: new Date().toISOString(),
-          }),
+          sendJson(
+            res,
+            200,
+            {
+              ...data,
+              syncedAt: new Date().toISOString(),
+            },
+            'sync',
+          ),
         )
         .catch((err: unknown) =>
           sendJson(
