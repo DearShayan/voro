@@ -17,6 +17,7 @@ import {
   type LanyardPresence,
 } from '../../lib/lanyard'
 import { cn } from '../../lib/cn'
+import { DiscordMarkdown } from '../../lib/discordMarkdown'
 
 const CONNECTIONS_PREVIEW = 4
 
@@ -167,7 +168,7 @@ export function DiscordCard({ profile, presence, dcdnProfile }: DiscordCardProps
             About me
           </p>
           <p className="whitespace-pre-line text-sm leading-relaxed text-ink-muted dark:text-ink-faint">
-            {bio}
+            <DiscordMarkdown text={bio} />
           </p>
         </div>
 
@@ -377,7 +378,7 @@ function CustomStatus({ activity }: { activity: LanyardActivity }) {
       ) : (
         emoji?.name && <span aria-hidden="true">{emoji.name}</span>
       )}
-      {text && <span>{text}</span>}
+      {text && <DiscordMarkdown text={text} />}
     </p>
   )
 }
