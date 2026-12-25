@@ -54,6 +54,66 @@ export interface MalAnimelistItem {
 
 interface MalApiOptions {
   malClientId?: string
+  /** Pre-warm sync cache for this MAL username when the dev server starts. */
+  malWarmUsername?: string
+}
+
+type MalSyncResult = Awaited<ReturnType<typeof fetchMalSync>>
+
+const syncMemoryCache = new Map<string, { data: MalSyncResult; at: number }>()
+const inflightSync = new Map<string, Promise<MalSyncResult>>()
+
+/** With MAL API — short cache so new list entries show up quickly. */
+const SYNC_FRESH_API_MS = 12_000
+/** Scrape path is slow — cache a bit longer. */
+const SYNC_FRESH_SCRAPE_MS = 45_000
+/** Return stale cache immediately and refresh in the background. */
+const SYNC_STALE_MS = 10 * 60_000
+
+function syncFreshMs(options: MalApiOptions): number {
+  return options.malClientId ? SYNC_FRESH_API_MS : SYNC_FRESH_SCRAPE_MS
+}
+
+async function ensureSyncRefresh(username: string, options: MalApiOptions): Promise<MalSyncResult> {
+  const existing = inflightSync.get(username)
+  if (existing) return existing
+
+  const work = fetchMalSync(username, options)
+    .then((data) => {
+      syncMemoryCache.set(username, { data, at: Date.now() })
+      return data
+    })
+    .finally(() => {
+      inflightSync.delete(username)
+    })
+
+  inflightSync.set(username, work)
+  return work
+}
+
+async function resolveMalSync(
+  username: string,
+  options: MalApiOptions,
+  force = false,
+): Promise<MalSyncResult> {
+  const cached = syncMemoryCache.get(username)
+  const age = cached ? Date.now() - cached.at : Number.POSITIVE_INFINITY
+  const freshMs = syncFreshMs(options)
+
+  if (!force && cached && age < freshMs) return cached.data
+
+  if (!force && cached && age < SYNC_STALE_MS) {
+    void ensureSyncRefresh(username, options)
+    return cached.data
+  }
+
+  return ensureSyncRefresh(username, options)
+}
+
+export function warmMalSyncCache(username: string, options: MalApiOptions): void {
+  void ensureSyncRefresh(username, options).catch(() => {
+    // First warm may fail if MAL is slow; the next browser request will retry.
+  })
 }
 
 const CACHE_SECONDS_LIST = 20
@@ -440,7 +500,14 @@ const profilePattern = /^\/api\/mal\/profile\/([^/]+)\/?$/
 const animelistPattern = /^\/api\/mal\/animelist\/([^/]+)\/?$/
 const syncPattern = /^\/api\/mal\/sync\/([^/]+)\/?$/
 
+let malWarmStarted = false
+
 export function malProfileApiMiddleware(options: MalApiOptions = {}): Connect.NextHandleFunction {
+  if (!malWarmStarted && options.malWarmUsername) {
+    malWarmStarted = true
+    warmMalSyncCache(options.malWarmUsername, options)
+  }
+
   return (req, res, next) => {
     if (req.method !== 'GET' || !req.url) return next()
 
@@ -449,7 +516,9 @@ export function malProfileApiMiddleware(options: MalApiOptions = {}): Connect.Ne
     const syncMatch = path.match(syncPattern)
     if (syncMatch) {
       const username = decodeURIComponent(syncMatch[1])
-      void fetchMalSync(username, options)
+      const query = req.url.includes('?') ? req.url.split('?')[1] : ''
+      const force = new URLSearchParams(query).get('fresh') === '1'
+      void resolveMalSync(username, options, force)
         .then((data) =>
           sendJson(
             res,

@@ -33,12 +33,14 @@ export function MalProfile() {
   const [cachedSync] = useState(readMalSyncCache)
   const [sync, setSync] = useState<MalSyncPayload>(cachedSync ?? initialSync)
   const [usedFallback, setUsedFallback] = useState(cachedSync === null)
+  const [syncing, setSyncing] = useState(false)
   const syncInProgress = useRef(false)
   const mismatchRetries = useRef(0)
 
   const pull = useCallback(async () => {
     if (syncInProgress.current) return
     syncInProgress.current = true
+    setSyncing(true)
     try {
       const { data, source } = await loadMalSync()
       if (source === 'live') {
@@ -56,11 +58,14 @@ export function MalProfile() {
         } else if (listed >= total) {
           mismatchRetries.current = 0
         }
+      } else if (cachedSync) {
+        setUsedFallback(true)
       }
     } finally {
       syncInProgress.current = false
+      setSyncing(false)
     }
-  }, [])
+  }, [cachedSync])
 
   useEffect(() => {
     mismatchRetries.current = 0
@@ -155,6 +160,7 @@ export function MalProfile() {
             syncedAt={sync.syncedAt}
             source={sync.source}
             usedFallback={usedFallback}
+            syncing={syncing}
             count={animelist.length}
           />
         </div>
@@ -184,7 +190,7 @@ export function MalProfile() {
                 Your anime list
               </h2>
               <p className="mt-1 text-sm text-ink-muted dark:text-ink-faint">
-                Syncs automatically from MyAnimeList every ~20 seconds while this tab is open.
+                Auto-syncs from MyAnimeList about every 12 seconds while this tab stays open.
               </p>
             </div>
             <label className="w-full sm:max-w-xs">
@@ -295,11 +301,13 @@ function SyncMeta({
   syncedAt,
   source,
   usedFallback,
+  syncing,
   count,
 }: {
   syncedAt: string
   source: MalSyncPayload['source']
   usedFallback: boolean
+  syncing: boolean
   count: number
 }) {
   const time = new Date(syncedAt).toLocaleString(undefined, {
@@ -308,8 +316,14 @@ function SyncMeta({
   })
   return (
     <p className="max-w-md text-xs leading-relaxed text-ink-faint">
-      {usedFallback ? (
-        <>Live sync unavailable — showing cached stats. Keep the dev server running for auto-sync.</>
+      {syncing ? (
+        <>Syncing from MyAnimeList… first load can take up to a minute.</>
+      ) : usedFallback ? (
+        <>
+          Live sync timed out — showing last saved data. Restart{' '}
+          <code className="text-accent">npm run dev</code> and add <code className="text-accent">MAL_CLIENT_ID</code>{' '}
+          in <code className="text-accent">.env</code> for faster sync.
+        </>
       ) : (
         <>
           Synced {time} · {count} titles · via {source === 'mal-api' ? 'MAL API' : 'MAL list'}

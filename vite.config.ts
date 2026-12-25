@@ -6,7 +6,10 @@ import { spotifyPlaylistApiMiddleware } from './vite/spotify-playlist-api.js'
 // https://vite.dev/config/ — pure dark & light theme reload
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
-  const malOptions = { malClientId: env.MAL_CLIENT_ID || undefined }
+  const malOptions = {
+    malClientId: env.MAL_CLIENT_ID || undefined,
+    malWarmUsername: env.MAL_USERNAME || 'notreza',
+  }
   const spotifyOptions = {
     spotifyClientId: env.SPOTIFY_CLIENT_ID || undefined,
     spotifyClientSecret: env.SPOTIFY_CLIENT_SECRET || undefined,
