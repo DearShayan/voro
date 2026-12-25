@@ -69,20 +69,6 @@ export function DiscordIcon({ className }: { className?: string }) {
   )
 }
 
-export function NotesIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M7 3.5h7.5L19 8v12.5a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-16a1 1 0 0 1 1-1Z"
-        stroke="#3b82f6"
-        strokeWidth="1.5"
-      />
-      <path d="M14 3.5V8h5" stroke="#3b82f6" strokeWidth="1.5" />
-      <path d="M9 12h6M9 15.5h6" stroke="#3b82f6" strokeWidth="1.4" strokeLinecap="round" />
-    </svg>
-  )
-}
-
 export function DartIcon({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" aria-hidden="true">

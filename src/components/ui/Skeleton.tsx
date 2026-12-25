@@ -16,18 +16,6 @@ export function Skeleton({ className }: SkeletonProps) {
   )
 }
 
-export function AnimeCardSkeleton() {
-  return (
-    <div className="overflow-hidden rounded-lg border border-line dark:border-line-dark">
-      <Skeleton className="aspect-[2/3] w-full rounded-none" />
-      <div className="space-y-2 p-3">
-        <Skeleton className="h-4 w-3/4" />
-        <Skeleton className="h-3 w-1/2" />
-      </div>
-    </div>
-  )
-}
-
 export function ProjectCardSkeleton() {
   return (
     <div className="overflow-hidden rounded-lg border border-line dark:border-line-dark">

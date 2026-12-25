@@ -27,21 +27,24 @@ Other scripts:
 
 - `npm run build` — typecheck + production build
 - `npm run preview` — preview the production build
+- `npm run lint` — oxlint
 
 ## Structure
 
 ```
 src/
   components/
-    ui/           # Button, Card, Badge, NavLink, ThemeToggle, PageTransition, Skeleton, Logo
+    ui/           # Button, Card, Badge, ThemeToggle, PageTransition, Skeleton, Logo
     layout/       # Navbar, Footer, Layout, CornerSidebar
-    home/         # Hero, About, Games sections
-    anime/ projects/ discord/ notes/ seo/
-  data/           # Mock data (anime, games, projects, notes, discord, site)
-  hooks/          # useTheme, useDeferredData
-  lib/            # cn, theme, format helpers
+    home/         # Hero, About, Skills, Games, Contact
+    anime/        # MalProfile (MAL sync UI)
+    projects/ discord/ seo/
+  data/           # games, projects, discord, site, mal
+  hooks/          # useTheme, useDeferredData, useLanyard
+  lib/            # cn, theme, mal sync helpers
   pages/          # Route pages
   types/          # Shared TypeScript interfaces
+vite/             # Dev-only MAL API middleware
 ```
 
 ## Design system
@@ -52,22 +55,19 @@ Theme uses Tailwind `darkMode: "class"`. Preference is stored in `localStorage` 
 
 ## Adding content
 
-### Games
+Edit the data modules under `src/data/`:
 
-Edit `src/data/games.ts`.
-
-### Anime / Projects / Notes
-
-See `src/data/anime.ts`, `projects.ts`, `notes.ts`.
+- `games.ts` — home games shelf
+- `projects.ts` — projects grid
+- `site.ts` — name, socials, contact
+- `mal.ts` — MAL username for `/anime`
 
 ## Routes
 
 | Path | Page |
 |------|------|
-| `/` | Home |
-| `/anime` | Anime |
-| `/games` | Games |
+| `/` | Home (sections: about, skills, games, contact) |
+| `/anime` | MyAnimeList profile + list |
 | `/projects` | Projects |
-| `/discord` | Discord |
-| `/notes` | Notes |
-| `/notes/:slug` | Note detail |
+| `/discord` | Discord card |
+| `/404` | Not found |
